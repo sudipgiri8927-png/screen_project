@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A.R.I.A. Interface</title>
+<meta name="claude:search" content="An anime-style cyborg girl face that blinks and follows movement. Her mood changes with what the camera and microphone pick up. A holographic JARVIS-like interactive character.">
+<style>
+:root{--c:40,225,255;--d:80,140,255}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#01040a;color:rgb(var(--c));font:13px/1.5 "Bahnschrift","Segoe UI",system-ui,sans-serif;letter-spacing:.08em;touch-action:none}
+.layer{position:fixed;inset:0;pointer-events:none}
+#aura{background:radial-gradient(ellipse at 50% 45%,rgba(var(--c),.2),rgba(var(--d),.07) 35%,transparent 68%)}
+#scan{background:repeating-linear-gradient(transparent 0 3px,rgba(var(--c),.045) 3px 4px);z-index:3}
+#laser{height:2px;bottom:auto;background:rgb(var(--c));box-shadow:0 0 18px 6px rgba(var(--c),.45);opacity:0;animation:sweep 7s linear infinite;z-index:3}
+@keyframes sweep{0%{top:0;opacity:0}4%{opacity:.7}36%{opacity:.5}40%,100%{top:100%;opacity:0}}
+#stage{position:fixed;inset:0 0 70px;perspective:1100px}
+#head,#head svg{position:absolute;inset:0;width:100%;height:100%;transform-style:preserve-3d;overflow:visible}
+svg{fill:none;stroke:rgb(var(--c));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.glow{filter:drop-shadow(0 0 5px rgba(var(--c),.9))}
+.thin{stroke-width:.8;opacity:.45}
+.fill{fill:rgb(var(--c));stroke:none}
+#hud{position:fixed;left:16px;top:16px;max-width:52vw;z-index:4}
+#status{font-size:16px}
+#wave{display:block;margin-top:8px;width:150px;height:44px}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;border:1px solid rgba(var(--c),.3);border-radius:30px;background:rgba(2,10,20,.75);z-index:4}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:24px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:rgba(var(--c),.2)}
+button:focus-visible{outline:2px solid rgb(var(--c))}
+#dev{position:fixed;right:12px;top:12px;z-index:4;display:flex;flex-direction:column;gap:8px}#dev button{border:1px solid rgb(var(--c));background:rgba(2,10,20,.8)}#dev button[aria-pressed=true]{background:rgba(var(--c),.3)}
+#boot{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;background:rgba(1,4,10,.94);text-align:center;padding:20px}
+#boot h1{font-weight:300;font-size:44px;letter-spacing:.3em}
+#go{border:1px solid rgb(var(--c));box-shadow:0 0 20px rgba(var(--c),.4);padding:14px 28px;font-size:15px}
+@media(prefers-reduced-motion:reduce){#laser{display:none}}
+</style>
+</head>
+<body>
+<div id="aura" class="layer"></div>
+<canvas id="dust" class="layer"></canvas>
+<div id="stage"><div id="head">
+<svg viewBox="0 0 600 760" data-z="-25">
+ <defs>
+  <linearGradient id="hair" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="720"><stop offset="0" stop-color="#f3efff"/><stop offset=".45" stop-color="#b3a1ee"/><stop offset="1" style="stop-color:rgb(var(--c))"/></linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4ee"/><stop offset="1" stop-color="#ffdcd3"/></linearGradient>
+  <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3566"/><stop offset="1" stop-color="#090d24"/></linearGradient>
+  <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12124a"/><stop offset=".55" style="stop-color:rgb(var(--c))"/><stop offset="1" stop-color="#f4ffff"/></linearGradient>
+ </defs>
+ <g id="hairB" stroke="#5a479e" stroke-width="2.5"><path fill="url(#hair)" d="M300 80C150 80 105 195 115 330C122 470 95 570 40 660Q100 655 135 620Q130 690 85 735Q190 715 220 620L380 620Q410 715 515 735Q470 690 465 620Q500 655 560 660C505 570 478 470 485 330C495 195 450 80 300 80Z"/>
+ <path fill="#6a55b0" opacity=".55" stroke="none" d="M165 350Q175 500 135 620Q200 590 222 500ZM435 350Q425 500 465 620Q400 590 378 500Z"/></g>
+</svg>
+<svg viewBox="0 0 600 760" data-z="0">
+ <path fill="url(#suit)" stroke="#6070b0" d="M95 760Q110 650 250 615L300 650L350 615Q490 650 505 760Z"/>
+ <path fill="url(#skin)" stroke="#b97f86" d="M268 505Q272 580 250 615L300 650L350 615Q328 580 332 505Z"/>
+ <path fill="#e7b0b2" stroke="none" d="M269 520Q300 570 331 520L330 552Q300 585 270 552Z"/>
+ <path fill="url(#skin)" stroke="#b97f86" stroke-width="2" d="M300 145C200 145 158 220 160 325C161 405 180 448 218 488Q265 540 300 552Q335 540 382 488C420 448 439 405 440 325C442 220 400 145 300 145Z"/>
+ <g id="veins" class="glow"><path d="M178 420L196 445V468M262 590L255 615M140 700L200 668L260 650"/><circle cx="196" cy="468" r="3"/><g transform="matrix(-1 0 0 1 600 0)"><path d="M178 420L196 445V468M262 590L255 615M140 700L200 668L260 650"/><circle cx="196" cy="468" r="3"/></g></g>
+ <g id="core" class="glow"><circle cx="300" cy="690" r="22" fill="#090d24"/><circle cx="300" cy="690" r="15" stroke-dasharray="6 5" id="coreRing"/><circle class="fill" cx="300" cy="690" r="8"/></g>
+ <g stroke="none" fill="#ff6f91"><ellipse id="ch1" cx="205" cy="443" rx="31" ry="13"/><ellipse id="ch2" cx="395" cy="443" rx="31" ry="13"/></g>
+ <g stroke="#e0607f" opacity=".6"><path d="M190 448l8-12M204 450l8-12M218 448l8-12"/><g transform="matrix(-1 0 0 1 600 0)"><path d="M190 448l8-12M204 450l8-12M218 448l8-12"/></g></g>
+</svg>
+<svg viewBox="0 0 600 760" data-z="10">
+ <defs><clipPath id="c0"><path id="clip0"/></clipPath><clipPath id="c1"><path id="clip1"/></clipPath></defs>
+ <g id="eyes"></g>
+ <path stroke="#c4868c" stroke-width="3" d="M303 440l-4 7"/>
+ <path id="cavity" fill="#8e2f4c" stroke="#8a3650" stroke-width="3"/><path id="tongue" fill="#ff8fa3" stroke="none"/>
+</svg>
+<svg viewBox="0 0 600 760" data-z="20">
+ <g id="hairF" stroke="#5a479e" stroke-width="2.5">
+  <path fill="url(#hair)" d="M300 92C190 92 135 170 140 300Q142 360 125 420Q160 395 168 350Q175 300 196 270Q195 310 185 335Q235 300 250 225Q255 285 285 335Q290 270 300 230Q320 290 372 318Q355 275 355 235Q385 295 418 325Q410 295 412 270Q430 310 432 350Q440 395 475 420Q458 360 460 300C465 170 410 92 300 92Z"/>
+  <path fill="url(#hair)" d="M160 270Q130 400 150 500Q160 580 120 650Q185 610 188 520Q165 430 185 320Z"/><g transform="matrix(-1 0 0 1 600 0)"><path fill="url(#hair)" d="M160 270Q130 400 150 500Q160 580 120 650Q185 610 188 520Q165 430 185 320Z"/></g>
+  <path id="ahoge" fill="url(#hair)" d="M298 95Q290 35 350 42Q315 52 318 95Z"/>
+  <path stroke="#fff" stroke-width="7" opacity=".75" d="M190 178Q215 148 245 138M262 133L285 130M320 130Q370 135 400 165"/>
+ </g>
+ <g stroke="#6b56a8" stroke-width="4"><path id="brow0"/><path id="brow1"/></g>
+ <g class="glow"><circle cx="140" cy="350" r="30" fill="#10173a"/><circle cx="140" cy="350" r="17"/><path fill="#10173a" d="M128 322L108 250L158 325Z"/><g transform="matrix(-1 0 0 1 600 0)"><circle cx="140" cy="350" r="30" fill="#10173a"/><circle cx="140" cy="350" r="17"/><path fill="#10173a" d="M128 322L108 250L158 325Z"/></g></g>
+</svg>
+</div></div>
+<div id="scan" class="layer"></div><div id="laser" class="layer"></div>
+<div id="hud"><div id="status" role="status">STANDBY</div><div id="mood">Mood: Normal</div><div id="input">Pointer tracking</div><div id="mic">Microphone off</div><canvas id="wave" width="300" height="88"></canvas></div>
+<div id="dev"><button id="camBtn" aria-pressed="false">Camera on koro</button><button id="micBtn" aria-pressed="false">Microphone on koro</button></div>
+
+<div id="boot"><h1>A.R.I.A.</h1><p>Camera and microphone stay on this device.</p><button id="go">INITIALIZE INTERFACE</button></div>
+<script>
+const $=id=>document.getElementById(id), lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a);
+// colour, 2nd colour, iris deg/s, brow y/inner/outer, mouth curve, lower-lid smile, breath speed, cheek
+const MOODS=[
+ {n:"Normal",   c:[40,225,255], d:[60,120,255], spin:25, by:0,  bi:0,  bo:0,  curve:.25, smile:0,  br:1.4, cheek:.04, open:1},
+ {n:"Thinking", c:[180,110,255],d:[255,180,40], spin:90, by:-9, bi:4,  bo:-3, curve:.05, smile:0,  br:1.7, cheek:.06, open:1},
+ {n:"Alert",    c:[255,45,65],  d:[255,90,20],  spin:220,by:6,  bi:20, bo:-12,curve:-.45,smile:0,  br:2.8, cheek:.08, open:.85},
+ {n:"Happy",    c:[80,255,200], d:[255,200,110],spin:45, by:-6, bi:-3, bo:3,  curve:1,   smile:.9, br:1.8, cheek:.28, open:1}];
+let target=MOODS[0]; const m=structuredClone(target);
+const PRI=[0,2,3,1];let cur=0,hold=0,moving=0,seenCam=-1e9;
+function setMood(i,sec,now){
+ if(i!==cur&&now<hold&&PRI[i]<PRI[cur])return;
+ hold=now+sec*1000;if(i===cur)return;cur=i;target=MOODS[i];$("mood").textContent="Mood: "+MOODS[i].n}
+function react(now){
+ if(level>.7)setMood(2,2,now);        // loud sound
+ else if(level>.1)setMood(1,2,now);   // talking
+ else if(moving>.14)setMood(3,3,now); // waving / big movement
+ else if(now>hold)setMood(0,0,now);
+ moving*=.95;
+}
+
+// eyes
+const EX=[229,371];
+$("eyes").innerHTML=EX.map((x,i)=>`
+<path id="white${i}" fill="#fff" stroke="none"/>
+<g clip-path="url(#c${i})"><g id="iris${i}">
+ <ellipse rx="33" ry="42" fill="url(#iris)" stroke="#171348" stroke-width="4"/>
+ <ellipse id="r${i}a" rx="23" ry="30" stroke="#e8ffff" stroke-dasharray="14 9 3 9" opacity=".6"/>
+ <ellipse rx="13" ry="19" fill="#0b0a2c" stroke="none"/>
+ <g fill="#fff" stroke="none"><ellipse cx="12" cy="-19" rx="10" ry="12"/><circle cx="-13" cy="18" r="6"/><circle cx="3" cy="27" r="3"/></g>
+</g><path id="shade${i}" stroke="#241c5c" stroke-width="16" opacity=".3"/></g>
+<path id="lid${i}" stroke="#2a1d52" stroke-width="10"/><path id="low${i}" stroke="#7a5480" stroke-width="2.5"/>`).join("");
+function drawEye(i,open){
+ const x=EX[i],s=i?1:-1,y=380,happy=m.smile>.6;
+ const o=[x+s*48,y-14],n=[x-s*42,y-3];
+ const up=y-72*open+(1-open)*24, dn=y+54*open+(1-open)*18;
+ const top=`M${o}Q${x},${up} ${n}`,shape=happy?"M0 0":top+`Q${x},${dn} ${o}Z`;
+ $("clip"+i).setAttribute("d",shape);$("white"+i).setAttribute("d",shape);
+ $("shade"+i).setAttribute("d",top);
+ $("lid"+i).setAttribute("d",happy?`M${x-44},${y+6}Q${x},${y-40} ${x+44},${y+6}`:top+`l0 0M${o}l${s*13},-7M${o}l${s*11},8`);
+ $("low"+i).setAttribute("d",happy?"":`M${x-22},${y+27*open}Q${x},${y+34*open} ${x+22},${y+27*open}`);
+ const by=300+m.by;
+ $("brow"+i).setAttribute("d",`M${x+s*44},${by+m.bo}Q${x+s*4},${by-13} ${x-s*30},${by+m.bi}`);
+}
+function drawMouth(a){
+ const c=m.curve,joy=Math.max(0,m.smile-.3)*30,o=a*.9+joy,w=20+Math.max(0,c)*9,y=494,cy=y-c*7;
+ $("cavity").setAttribute("d",`M${300-w},${cy}Q300,${y+c*9} ${300+w},${cy}`+(o>2?`Q300,${y+c*9+o*2} ${300-w},${cy}Z`:""));
+ $("tongue").setAttribute("d",o>10?`M290,${y+c*7+o*.8}Q300,${y+o*.45} 310,${y+c*7+o*.8}Q300,${y+c*9+o} 290,${y+c*7+o*.8}Z`:"");
+}
+
+// tracking: -1..1
+const look={x:0,y:0}; let lastSeen=performance.now();
+function see(x,y){look.x=Math.max(-1,Math.min(1,x));look.y=Math.max(-1,Math.min(1,y));lastSeen=performance.now()}
+const point=e=>see(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);
+addEventListener("pointermove",point);addEventListener("pointerdown",point);
+
+const video=document.createElement("video");video.muted=true;video.playsInline=true;
+const vc=document.createElement("canvas");vc.width=64;vc.height=48;
+const vx=vc.getContext("2d",{willReadFrequently:true});let prev;
+const now=()=>performance.now();
+function motion(){
+ if(video.readyState<2)return;
+ vx.drawImage(video,0,0,64,48);
+ const d=vx.getImageData(0,0,64,48).data,g=new Uint8Array(3072);let n=0,sx=0,sy=0;
+ for(let i=0;i<3072;i++){
+  g[i]=(d[i*4]+d[i*4+1]*2+d[i*4+2])>>2;
+  if(prev&&Math.abs(g[i]-prev[i])>24){n++;sx+=i%64;sy+=i/64|0}
+ }
+ prev=g;
+ // ignore sensor noise and full-frame lighting jumps
+ if(n>18&&n<1900){moving=Math.max(moving,n/3072);if(now()-seenCam>6000)setMood(3,3,now());seenCam=now();}
+ if(n>18&&n<1900)see((1-sx/n/32)*1.5,(sy/n/24-1)*1.5);
+}
+async function startCamera(){
+ try{video.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240,facingMode:"user"}});
+  await video.play();camTimer=setInterval(motion,70);$("input").textContent="Camera tracking"}
+ catch(e){$("input").textContent="Camera: "+e.name+". Allow kore abar chapo"}
+}
+
+let ac,an,freq,time,level=0,micStream,camTimer;
+async function startMic(){
+ try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const s=micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  an=ac.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.5;ac.createMediaStreamSource(s).connect(an);
+  freq=new Uint8Array(an.frequencyBinCount);time=new Uint8Array(an.fftSize);$("mic").textContent="Microphone live"}
+ catch(e){$("mic").textContent="Mic: "+e.name+". Allow kore abar chapo"}
+}
+function toggle(btn,name,isOn,start,stop){
+ btn.onclick=async()=>{btn.disabled=true;
+  if(isOn())stop();else await start();
+  btn.disabled=false;const on=!!isOn();btn.textContent=name+(on?" off koro":" on koro");btn.setAttribute("aria-pressed",on)}
+}
+toggle($("camBtn"),"Camera",()=>video.srcObject,async()=>{await startCamera();if(!camTimer)video.srcObject=null},()=>{
+ clearInterval(camTimer);camTimer=0;video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;prev=null;$("input").textContent="Pointer tracking"});
+toggle($("micBtn"),"Microphone",()=>an,startMic,()=>{
+ micStream.getTracks().forEach(t=>t.stop());ac.close();an=freq=null;$("mic").textContent="Microphone off"});
+const wx=$("wave").getContext("2d");
+function audio(){
+ let v=0;
+ if(an){an.getByteTimeDomainData(time);an.getByteFrequencyData(freq);
+  let s=0;for(const t of time)s+=((t-128)/128)**2;
+  v=Math.min(1,Math.max(0,Math.sqrt(s/time.length)-.015)*7)}
+ level=lerp(level,v,v>level?.5:.15);
+ wx.clearRect(0,0,300,88);wx.fillStyle=`rgb(${m.c})`;
+ for(let i=0;i<30;i++){const h=3+(freq?freq[2+i*2]/255*66:0);wx.fillRect(i*10,40-h/2,5,h)}
+ wx.fillRect(0,82,300*level,4);
+}
+
+function fullscreen(){
+ const e=document.documentElement;
+ if(document.fullscreenElement)document.exitFullscreen();
+ else (e.requestFullscreen||e.webkitRequestFullscreen)?.call(e,{navigationUI:"hide"})?.catch?.(()=>{});
+}
+let wake;
+const stayAwake=async()=>{try{wake=await navigator.wakeLock.request("screen")}catch{}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("boot").hidden)stayAwake()});
+$("go").onclick=()=>{
+ if(!document.fullscreenElement)fullscreen();
+ $("boot").hidden=true;$("boot").style.display="none";lastSeen=performance.now();
+ stayAwake();
+};
+addEventListener("keydown",e=>{if(e.key.toLowerCase()==="f")fullscreen();});
+
+// dust
+const dc=$("dust"),dx=dc.getContext("2d");
+const dust=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rand(.6,2.6),v:rand(.008,.035)}));
+function resize(){dc.width=innerWidth;dc.height=innerHeight}resize();addEventListener("resize",resize);
+
+const layers=[...document.querySelectorAll("#head>svg")];
+const vel={x:0,y:0},soft={x:0,y:0},gaze={x:0,y:0},head={x:0,y:0},sac={x:0,y:0};
+let last=performance.now(),t=0,breath=0,spin=0,nextBlink=2,blinkStart=-9,nextSac=1;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ const k=r=>1-Math.exp(-r*dt), q=k(4);
+ for(const p in m){
+  if(p==="c"||p==="d")m[p]=m[p].map((v,i)=>lerp(v,target[p][i],q));
+  else if(p!=="n")m[p]=lerp(m[p],target[p],q);
+ }
+ const root=document.documentElement.style;
+ root.setProperty("--c",m.c.map(Math.round));root.setProperty("--d",m.d.map(Math.round));
+ audio();react(now);
+
+ const idle=now-lastSeen>2500;
+ const status=$("boot").hidden?(idle?"IDLE SCANNING...":"TARGET LOCKED"):"STANDBY";
+ if($("status").textContent!==status)$("status").textContent=status;
+ const rx=idle?Math.sin(t*.55)*.7:look.x, ry=idle?Math.sin(t*.37)*.45:look.y;
+ soft.x=lerp(soft.x,rx,k(7));soft.y=lerp(soft.y,ry,k(7));
+ const tx=soft.x,ty=soft.y;
+ gaze.x=lerp(gaze.x,tx,k(14));gaze.y=lerp(gaze.y,ty,k(14));
+ for(const a of ["x","y"]){vel[a]+=((a==="x"?tx:ty)-head[a])*22*dt;vel[a]*=Math.exp(-7*dt);head[a]+=vel[a]*dt}
+ if(t>nextSac){sac.x=rand(-1.8,1.8);sac.y=rand(-1.2,1.2);nextSac=t+rand(.3,1.6)}
+ if(t>nextBlink){blinkStart=t;nextBlink=t+(Math.random()<.15?.35:rand(2,6))}
+ const b=t-blinkStart, blink=b<.08?b/.08:Math.max(0,1-(b-.08)/.17)**2;
+ spin+=m.spin*dt;breath+=m.br*dt;
+
+ for(let i=0;i<2;i++){
+  drawEye(i,Math.max(0,m.open*(1-blink)));
+  $("iris"+i).setAttribute("transform",`translate(${EX[i]+gaze.x*13+sac.x},${382+gaze.y*7+sac.y})`);
+  [["a",0]].forEach(([n,s])=>$("r"+i+n).setAttribute("transform",`rotate(${Math.sin(t*2)*8*s})`));
+ }
+ // syllable-like flutter from mid frequencies
+ const mid=freq?freq.slice(4,30).reduce((a,v)=>a+v,0)/6630:0;
+ drawMouth(level*(10+mid*24));
+
+ const br=Math.sin(breath);
+ $("head").style.transform=`translateY(${br*5}px) rotateY(${head.x*11}deg) rotateX(${-head.y*7}deg) rotateZ(${head.x*2.5+Math.sin(t*.6)*1.3}deg)`;
+ layers.forEach(l=>{const z=+l.dataset.z;l.style.transform=`translate(${head.x*z*.25}px,${head.y*z*.15}px)`});
+ const sway=Math.sin(t*1.1)*.7-vel.x*2;
+ $("hairB").setAttribute("transform",`rotate(${sway} 300 130)`);
+ $("ahoge").setAttribute("transform",`rotate(${sway*5+Math.sin(t*3)*3} 308 95)`);
+ $("hairF").setAttribute("transform",`rotate(${sway*.45} 300 110)`);
+ $("veins").style.opacity=.4+Math.sin(breath*1.5)*.12+level*.6;
+ $("veins").style.strokeWidth=1.5+level*2;
+ $("core").style.filter=`drop-shadow(0 0 ${6+level*28}px rgb(${m.c}))`;
+ $("coreRing").setAttribute("transform",`rotate(${spin} 300 668)`);
+ $("ch1").style.opacity=$("ch2").style.opacity=m.cheek+level*.12;
+
+ dx.clearRect(0,0,dc.width,dc.height);dx.fillStyle=`rgba(${m.c.map(Math.round)},.45)`;
+ for(const p of dust){p.y=(p.y-p.v*dt+1)%1;dx.fillRect(p.x*dc.width+head.x*p.s*8,p.y*dc.height,p.s,p.s)}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
